@@ -7,9 +7,9 @@ export function createArenaAccessibility({host,isActive=()=>true}){
  let audio=null,clearTimer=null,disposed=false,lastEffect=new Map(),dialogueUntil=0;
  const controls=document.createElement('div');
  controls.id='pf-arena-accessibility';
- controls.style.cssText='position:absolute;z-index:6;top:37px;left:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:55%;';
+ controls.style.cssText='position:absolute;z-index:6;top:92px;right:12px;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;max-width:45%;';
  function makeToggle(label,description,enabled,change){
-  const button=document.createElement('button');button.type='button';button.style.cssText='font:700 11px system-ui;padding:6px 9px;border-radius:9px;background:rgba(15,25,40,.85);border:1px solid #c5d7e2;color:white;touch-action:manipulation;cursor:pointer;';
+  const button=document.createElement('button');button.type='button';button.style.cssText='font:700 12px system-ui;min-height:44px;min-width:44px;padding:6px 9px;border-radius:9px;background:rgba(15,25,40,.85);border:1px solid #c5d7e2;color:white;touch-action:manipulation;cursor:pointer;';
   button.setAttribute('aria-label',description);
   const refresh=()=>{const on=enabled();button.setAttribute('aria-pressed',String(on));button.textContent=label+' '+(on?'ON':'OFF');};
   button.addEventListener('click',()=>{change();refresh();});
