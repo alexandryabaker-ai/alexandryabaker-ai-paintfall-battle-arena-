@@ -40,8 +40,12 @@
     "consistent-five-park-compass-layout",
     "stationary-ride-layout-and-overhead-review",
     "white-glow-open-themed-section-study",
-    "white-glow-one-circuit-boundary-and-track-switch"
+    "white-glow-one-circuit-boundary-and-track-switch",
+    "optional-arena-captions-and-synthesized-sfx",
+    "dialogue-caption-reading-priority",
+    "winter-surfaces-and-expanded-boundary-mountains",
+    "roaming-fantasy-wildlife-and-consent-petting"
   ],
-  "revision": "white-glow-circuit-switch-v20",
+  "revision": "github-drafts-tester-review-v21",
   "channel": "testing"
 }
