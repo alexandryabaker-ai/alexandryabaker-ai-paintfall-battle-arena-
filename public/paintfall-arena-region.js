@@ -1,5 +1,6 @@
 import {buildRegionalAssets} from './paintfall-arena-region-assets.js';
 import {buildWinterMountains} from './paintfall-winter-mountains.js';
+import {buildFantasyCreatures} from './paintfall-fantasy-creatures.js';
 import {applyArenaComfort} from './paintfall-arena-comfort.js';
 import {buildArenaGarden} from './paintfall-arena-gardens.js';
 import {createArenaSurfaceMaterial} from './paintfall-arena-surface.js';
@@ -26,6 +27,10 @@ export function buildArenaRegion(T,scene,destination){
   neighborhood.position.set(NEIGHBORHOOD_OFFSET.x,0,NEIGHBORHOOD_OFFSET.z);group.add(neighborhood);
   const localExplorer={position:new T.Vector3()};
   const assets=buildRegionalAssets(T,{land:neighborhood,...destination,ground,explorer:localExplorer});
+  const fantasy=buildFantasyCreatures(T,{land:group,style:assets.style,explorer,destination});
+  // Publish a combined encounter list without feeding fantasy creatures into
+  // the native species animators, which require their own head/leg structures.
+  assets.wildlife={...assets.wildlife,animals:[...(assets.wildlife?.animals||[]),...fantasy.animals]};
   // Keep wildlife's local collision coordinates intact; publish translated world collisions.
   const obstacles=assets.obstacles.map(o=>({...o,x:o.x+NEIGHBORHOOD_OFFSET.x,z:o.z+NEIGHBORHOOD_OFFSET.z}));
   const garden=buildArenaGarden(T,{group,destination,obstacles,style:assets.style});
@@ -43,7 +48,7 @@ export function buildArenaRegion(T,scene,destination){
   const points=[[-bound,-bound],[bound,-bound],[bound,bound],[-bound,bound],[-bound,-bound]].map(([x,z])=>new T.Vector3(x,.04,z));
   const boundary=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:0x265f67}));boundary.name='Arena movement boundary';group.add(boundary);
   scene.add(group);
-  const result={...assets,obstacles,garden,parks,bound,climate,group,explorer,destination,parkLayout:PARK_LAYOUT,get interactionTime(){return assets.interactionTime;},update(dt,p,parksUpdated=false){if(p)explorer.position.copy(p);localExplorer.position.copy(explorer.position).sub(neighborhood.position);assets.update(dt);garden?.update(dt);if(!parksUpdated)parks?.update(dt);applyArenaComfort(T,result,globalThis.window?.PAINTFALL_COMFORT_CHOICES||[]);}};
+  const result={...assets,obstacles,garden,parks,bound,climate,group,explorer,destination,parkLayout:PARK_LAYOUT,get interactionTime(){return assets.interactionTime;},update(dt,p,parksUpdated=false){if(p)explorer.position.copy(p);localExplorer.position.copy(explorer.position).sub(neighborhood.position);assets.update(dt);fantasy.update(dt);garden?.update(dt);if(!parksUpdated)parks?.update(dt);applyArenaComfort(T,result,globalThis.window?.PAINTFALL_COMFORT_CHOICES||[]);}};
   return result;
  }catch(error){disposeRegion({group});throw error;}
 }
