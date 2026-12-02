@@ -1,4 +1,5 @@
 import {buildRegionalAssets} from './paintfall-arena-region-assets.js';
+import {buildWinterMountains} from './paintfall-winter-mountains.js';
 import {applyArenaComfort} from './paintfall-arena-comfort.js';
 import {buildArenaGarden} from './paintfall-arena-gardens.js';
 import {createArenaSurfaceMaterial} from './paintfall-arena-surface.js';
@@ -33,14 +34,16 @@ export function buildArenaRegion(T,scene,destination){
   if(parks)obstacles.push(...parks.obstacles);
   buildParkReservations(T,group,{parks,garden});
   const bound=PARK_BOUND;
+  const season=globalThis.window?.PAINTFALL_SEASON||new URLSearchParams(globalThis.location?.search||'').get('season');
+  const climate=buildWinterMountains(T,{land:group,destination,style:assets.style,season,month:new Date().getUTCMonth(),bound});
   const palette={forest:0x82916a,desert:0xc6ac81,coast:0xc5c09b,ice:0xc9dde0,mountain:0x9ca18a,volcano:0x8c8a85,lake:0xa3af88,wetland:0x94a281,prairie:0xb9b982,river:0xa2af88,cave:0xaaa28b};
-  const surfaceKind=['desert','coast'].includes(assets.style)?'sand':['ice','volcano','cave'].includes(assets.style)?'stone':'grass';
-  const surface=new T.Mesh(new T.PlaneGeometry((bound+10)*2,(bound+10)*2,32,32),createArenaSurfaceMaterial(T,palette[assets.style]||palette.forest,surfaceKind));
+  const surfaceKind=climate.winter?'snow':['desert','coast'].includes(assets.style)?'sand':['ice','volcano','cave'].includes(assets.style)?'stone':'grass';
+  const surface=new T.Mesh(new T.PlaneGeometry((bound+10)*2,(bound+10)*2,32,32),createArenaSurfaceMaterial(T,climate.winter?0xdcecf0:palette[assets.style]||palette.forest,surfaceKind));
   surface.rotation.x=-Math.PI/2;surface.position.y=.012;surface.receiveShadow=true;surface.name='Level regional arena terrain';group.add(surface);
   const points=[[-bound,-bound],[bound,-bound],[bound,bound],[-bound,bound],[-bound,-bound]].map(([x,z])=>new T.Vector3(x,.04,z));
   const boundary=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:0x265f67}));boundary.name='Arena movement boundary';group.add(boundary);
   scene.add(group);
-  const result={...assets,obstacles,garden,parks,bound,group,explorer,destination,parkLayout:PARK_LAYOUT,get interactionTime(){return assets.interactionTime;},update(dt,p,parksUpdated=false){if(p)explorer.position.copy(p);localExplorer.position.copy(explorer.position).sub(neighborhood.position);assets.update(dt);garden?.update(dt);if(!parksUpdated)parks?.update(dt);applyArenaComfort(T,result,globalThis.window?.PAINTFALL_COMFORT_CHOICES||[]);}};
+  const result={...assets,obstacles,garden,parks,bound,climate,group,explorer,destination,parkLayout:PARK_LAYOUT,get interactionTime(){return assets.interactionTime;},update(dt,p,parksUpdated=false){if(p)explorer.position.copy(p);localExplorer.position.copy(explorer.position).sub(neighborhood.position);assets.update(dt);garden?.update(dt);if(!parksUpdated)parks?.update(dt);applyArenaComfort(T,result,globalThis.window?.PAINTFALL_COMFORT_CHOICES||[]);}};
   return result;
  }catch(error){disposeRegion({group});throw error;}
 }
