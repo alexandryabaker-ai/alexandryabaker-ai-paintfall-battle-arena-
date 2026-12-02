@@ -4,7 +4,7 @@ export function createArenaAccessibility({host,isActive=()=>true}){
  const read=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:v==='true';}catch{return fallback;}};
  const save=(key,v)=>{try{localStorage.setItem(key,String(v));}catch{}};
  let captionsOn=read('paintfall-arena-captions',false),soundOn=read('paintfall-arena-sound',true);
- let audio=null,clearTimer=null,disposed=false,lastEffect=new Map();
+ let audio=null,clearTimer=null,disposed=false,lastEffect=new Map(),dialogueUntil=0;
  const controls=document.createElement('div');
  controls.id='pf-arena-accessibility';
  controls.style.cssText='position:absolute;z-index:6;top:37px;left:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:55%;';
@@ -19,9 +19,12 @@ export function createArenaAccessibility({host,isActive=()=>true}){
  caption.setAttribute('role','status');caption.setAttribute('aria-live','polite');caption.setAttribute('aria-atomic','true');
  caption.style.cssText='position:absolute;z-index:5;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:min(92%,650px);box-sizing:border-box;padding:9px 13px;background:rgba(8,13,24,.88);color:#fff;border-radius:9px;font:600 clamp(13px,2vw,18px)/1.4 system-ui;text-align:center;pointer-events:none;white-space:normal;overflow-wrap:anywhere;text-shadow:0 1px 2px #000;';
  host.append(controls,caption);
- function clear(){if(clearTimer!==null){clearTimeout(clearTimer);clearTimer=null;}caption.hidden=true;caption.textContent='';}
- function show(speaker,text,duration=2600){
+ function clear(){if(clearTimer!==null){clearTimeout(clearTimer);clearTimer=null;}dialogueUntil=0;caption.hidden=true;caption.textContent='';}
+ function show(speaker,text,duration=2600,isDialogue=false){
   if(disposed||!captionsOn||!isActive())return;
+  // Action captions must not cut off a conversation. Sounds still play independently.
+  if(!isDialogue&&performance.now()<dialogueUntil)return;
+  dialogueUntil=isDialogue?performance.now()+duration:0;
   if(clearTimer!==null)clearTimeout(clearTimer);
   caption.textContent=(speaker?speaker+': ':'')+String(text||'').slice(0,260);
   caption.hidden=false;clearTimer=setTimeout(()=>{clearTimer=null;clear();},duration);
@@ -67,7 +70,7 @@ export function createArenaAccessibility({host,isActive=()=>true}){
   play(type);
  }
  function onEffect(e){if(typeof e.detail?.type==='string')effect(e.detail.type);}
- function onDialogue(e){if(!e.detail||!isActive())return;show(e.detail.speaker||'Animal',e.detail.text||'',4500);play('animal');}
+ function onDialogue(e){if(!e.detail||!isActive())return;show(e.detail.speaker||'Animal',e.detail.text||'',4500,true);play('animal');}
  window.addEventListener('paintfall-arena-sfx',onEffect);
  window.addEventListener('paintfall-arena-dialogue',onDialogue);
  makeToggle('CC','Toggle arena subtitles',()=>captionsOn,()=>{captionsOn=!captionsOn;save('paintfall-arena-captions',captionsOn);if(!captionsOn)clear();});
